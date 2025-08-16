@@ -27,5 +27,8 @@
     "url": "https://github.com/JMTNTBANG/OpenPass/issues"
   },
   "homepage": "https://github.com/JMTNTBANG/OpenPass#readme",
-  "description": ""
+  "description": "",
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0"
+  }
 }

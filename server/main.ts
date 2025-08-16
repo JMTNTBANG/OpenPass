@@ -68,27 +68,23 @@ export const runAsync: PromisifiedRun = (sql, params = []) => {
 interface UserData {
     UserID: number
     Username: string
-    Password: string
     DateCreated: string | Date
 }
 export class User implements UserData{
     UserID: number;
     Username: string;
-    Password: string;
     DateCreated: Date;
     constructor(dbOutput: unknown) {
         if (
             typeof dbOutput === 'object' && dbOutput !== null &&
             'UserID' in dbOutput && typeof (dbOutput as any).UserID === 'number' &&
             'Username' in dbOutput && typeof (dbOutput as any).Username === 'string' &&
-            'Password' in dbOutput && typeof (dbOutput as any).Password === 'string' &&
             'DateCreated' in dbOutput
         ) {
             const userData = dbOutput as UserData;
 
             this.UserID = userData.UserID;
             this.Username = userData.Username;
-            this.Password = userData.Password;
 
             if (typeof userData.DateCreated === 'string') {
                 this.DateCreated = new Date(userData.DateCreated);
