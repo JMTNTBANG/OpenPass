@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.2.1",
+    "@types/sqlite3": "^3.1.11",
+    "express": "^5.1.0",
+    "sqlite3": "^5.1.7",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.20.4",
+    "typescript": "^5.9.2"
+  },
+  "name": "openpass",
+  "version": "2025.8.13",
+  "main": "server/main.js",
+  "type": "module",
+  "scripts": {
+    "test": "node server/main.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JMTNTBANG/OpenPass.git"
+  },
+  "author": "JMTNTBANG",
+  "license": "GPL-3.0",
+  "bugs": {
+    "url": "https://github.com/JMTNTBANG/OpenPass/issues"
+  },
+  "homepage": "https://github.com/JMTNTBANG/OpenPass#readme",
+  "description": ""
+}
