@@ -6,47 +6,61 @@ import { dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename)
 
+import auth from "./endpoints/auth"
+
 
 interface PromisifiedGet {
     (sql: string, params?: any[]): Promise<any>;
 }
-const getAsync: PromisifiedGet = (sql, params = []) => {
+export const getAsync: PromisifiedGet = (sql, params = []) => {
     return new Promise((resolve, reject) => {
-        db.get(sql, params, (err, row) => {
-            if (err) {
-                reject(err);
-            } else {
-                resolve(row);
-            }
-        });
+        try {
+            db.get(sql, params, (err, row) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(row);
+                }
+            });
+        } catch (error) {
+            reject(error);
+        }
     });
 };
 interface PromisifiedAll {
     (sql: string, params?: any[]): Promise<any>;
 }
-const allAsync: PromisifiedAll = (sql, params = []) => {
+export const allAsync: PromisifiedAll = (sql, params = []) => {
     return new Promise((resolve, reject) => {
-        db.all(sql, params, (err, rows) => {
-            if (err) {
-                reject(err);
-            } else {
-                resolve(rows);
-            }
-        });
+        try {
+            db.all(sql, params, (err, rows) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(rows);
+                }
+            });
+        } catch (error) {
+            reject(error);
+        }
     });
 };
 interface PromisifiedRun {
     (sql: string): Promise<any>;
 }
-const runAsync: PromisifiedRun = (sql, params = []) => {
+export const runAsync: PromisifiedRun = (sql, params = []) => {
     return new Promise((resolve, reject) => {
-        db.run(sql, (err) => {
-            if (err) {
-                reject(err);
-            } else {
-                resolve(true);
-            }
-        });
+        try {
+            db.run(sql, (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(true);
+                }
+            });
+        } catch (error) {
+            reject(error);
+        }
     });
 };
 
@@ -57,7 +71,7 @@ interface UserData {
     Password: string
     DateCreated: string | Date
 }
-class User implements UserData{
+export class User implements UserData{
     UserID: number;
     Username: string;
     Password: string;
@@ -87,14 +101,12 @@ class User implements UserData{
         }
     }
 }
-async function createUser(username: string, password: string): Promise<User> {
-    return new Promise(async (resolve, reject) => {
-        const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Users"]);
-        let id: number;
-        if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw Error("Not a Location");
-        await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Users"])
-        resolve(new User(await getAsync('INSERT INTO Users (UserID, Username, Password) VALUES (?, ?, ?) RETURNING *', [id, username, password])))
-    })
+export async function createUser(username: string, password: string): Promise<User> {
+    const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Users"]);
+    let id: number;
+    if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw new Error("Not a Location");
+    await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Users"])
+    return new User(await getAsync('INSERT INTO Users (UserID, Username, Password) VALUES (?, ?, ?) RETURNING *', [id, username, password]))
 }
 
 interface SessionData {
@@ -104,7 +116,7 @@ interface SessionData {
     Expiration: string | Date;
     DateCreated: string | Date;
 }
-class Session implements SessionData {
+export class Session implements SessionData {
     SessionID: number;
     UserID: number;
     UUID: string;
@@ -142,14 +154,12 @@ class Session implements SessionData {
         }
     }
 }
-async function createSession(user: User): Promise<Session> {
-    return new Promise(async (resolve, reject) => {
-        const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Sessions"]);
-        let id: number;
-        if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw Error("Not a Location");
-        await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Sessions"])
-        resolve(new Session(await getAsync('INSERT INTO Sessions (SessionID, UserID, UUID, Expiration) VALUES (?, ?, ?, ?) RETURNING *', [id, user.UserID, crypto.randomUUID(), Date.now() + 3600000])))
-    })
+export async function createSession(user: User): Promise<Session> {
+    const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Sessions"]);
+    let id: number;
+    if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw Error("Not a Location");
+    await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Sessions"])
+    return new Session(await getAsync('INSERT INTO Sessions (SessionID, UserID, UUID, Expiration) VALUES (?, ?, ?, ?) RETURNING *', [id, user.UserID, crypto.randomUUID(), Date.now() + 3600000]))
 }
 
 interface VaultData {
@@ -158,7 +168,7 @@ interface VaultData {
     UserID: number;
     DateCreated: string | Date;
 }
-class Vault implements VaultData {
+export class Vault implements VaultData {
     VaultID: number;
     VaultName: string;
     UserID: number;
@@ -188,14 +198,12 @@ class Vault implements VaultData {
         }
     }
 }
-async function createVault(name: string, user: User): Promise<Vault> {
-    return new Promise(async (resolve, reject) => {
+export async function createVault(name: string, user: User): Promise<Vault> {
         const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Vaults"]);
         let id: number;
-        if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw Error("Not a Location");
+        if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw new Error("Not a Location");
         await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Vaults"])
-        resolve(new Vault(await getAsync('INSERT INTO Vaults (VaultID, VaultName, UserID) VALUES (?, ?, ?) RETURNING *', [id, name, user.UserID])))
-    })
+        return new Vault(await getAsync('INSERT INTO Vaults (VaultID, VaultName, UserID) VALUES (?, ?, ?) RETURNING *', [id, name, user.UserID]))
 }
 
 
@@ -208,7 +216,7 @@ interface LoginData {
     VaultID: number;
     DateCreated: string | Date;
 }
-class Login implements LoginData {
+export class Login implements LoginData {
     LoginID: number;
     LoginName: string;
     LoginURL: string;
@@ -247,32 +255,21 @@ class Login implements LoginData {
         }
     }
 }
-async function createLogin(name: string, loginInfo: {url: string, username: string, password: string}, vault: Vault): Promise<Login> {
-    return new Promise(async (resolve, reject) => {
-        const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Logins"]);
-        let id: number;
-        if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw Error("Not a Location");
-        await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Logins"])
-        resolve(new Login(await getAsync('INSERT INTO Logins (LoginID, LoginName, URL, Username, Password, VaultID) VALUES (?, ?, ?, ?, ?, ?) RETURNING *', [id, name, loginInfo.url, loginInfo.username, loginInfo.password, vault.VaultID])))
-    })
+export async function createLogin(name: string, loginInfo: {url: string, username: string, password: string}, vault: Vault): Promise<Login> {
+    const idLocation = await getAsync('SELECT * FROM IDLocation WHERE "Table" = ?', ["Logins"]);
+    let id: number;
+    if (typeof(idLocation.Location) === "number") id = idLocation.Location; else throw Error("Not a Location");
+    await getAsync('UPDATE IDLocation SET Location = ? WHERE "Table" = ?', [id + 1, "Logins"])
+    return new Login(await getAsync('INSERT INTO Logins (LoginID, LoginName, URL, Username, Password, VaultID) VALUES (?, ?, ?, ?, ?, ?) RETURNING *', [id, name, loginInfo.url, loginInfo.username, loginInfo.password, vault.VaultID]))
 }
 
 
 const server: express.Application = express();
-server.use(express.json());
-server.use(express.urlencoded({ extended: true }));
-server.use(express.static(`${__dirname}static`));
-server.use((req, res, next) => {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-    next();
-});
 const port: number = 80;
 const endpoint: string = "/"
 const initialized: boolean = fs.existsSync('server/database.db')
 
-const db: sqlite3.Database = new sqlite3.Database("server/database.db");
+export const db: sqlite3.Database = new sqlite3.Database("server/database.db");
 
 if (!initialized) {
     try {
@@ -286,49 +283,36 @@ if (!initialized) {
         await runAsync("CREATE TABLE Vaults ( VaultID INT PRIMARY KEY, VaultName VARCHAR(255), UserID INT, DateCreated DATETIME DEFAULT current_timestamp )")
         await runAsync("CREATE TABLE Logins ( LoginID INT PRIMARY KEY, LoginName VARCHAR(255), URL VARCHAR(255), Username VARCHAR(255), Password VARCHAR(255), VaultID INT, DateCreated DATETIME DEFAULT current_timestamp )")
     } catch (error) {
-        console.log(error);
-    }}
+        console.error('Error Initializing Database:', error);
+    }
+}
 
-// Retrieve Passwords
-server.get(endpoint, (_req, _res) => {
-    _res.send("GET Response");
-})
+try {
+    server.use(express.json());
+    server.use(express.urlencoded({extended: true}));
+    server.use(express.static(`${__dirname}static`));
+    server.use((req, res, next) => {
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Methods", "POST, GET, PUT, DELETE");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+        next();
+    });
 
 // Authentication
-server.post(endpoint, async (_req, _res) => {
-    if (_req.body.login) {
-        const {Username, Password} = _req.body.login;
-        const dbOutput = await getAsync("SELECT * FROM Users WHERE Username = ? AND Password = ?", [Username, Password])
-        if (dbOutput !== undefined) {
-            const user = new User(dbOutput)
-            const session = await createSession(user)
-            _res.send({session: session, user: user})
-        } else {
-            _res.status(400).send({error: "User not found"})
-        }
-    } else if (_req.body.register) {
-        const {Username, Password} = _req.body.register;
-        const dbOutput = await getAsync("SELECT * FROM Users WHERE Username = ?", [Username])
-        if (dbOutput === undefined) {
-            const user = await createUser(Username, Password);
-            const session = await createSession(user)
-            _res.send({session: session, user: user})
-        } else {
-            _res.status(400).send({error: "Username already exists"})
-        }
-    }
-})
+    server.use("/auth", auth)
+
+// Retrieve Passwords
+
 
 // Password Creation
-server.put(endpoint, (_req, _res) => {
-    _res.send("PUT Response");
-})
+
 
 // Password Removal
-server.delete(endpoint, (_req, _res) => {
-    _res.send("DELETE Response");
-})
 
-server.listen(port, () => {
-    console.log(`Server Ready`)
-})
+
+    server.listen(port, () => {
+        console.log(`Server Ready`)
+    })
+} catch (error) {
+    console.error('Error Starting Server:', error);
+}

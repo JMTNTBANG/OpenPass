@@ -1,9 +1,8 @@
-POST http://localhost:80
+POST http://localhost:80/auth/login
 Content-Type: application/json
 
 {
-  "login": {
       "Username": "debug",
       "Password": "debug"
-  }
 }
+

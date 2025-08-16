@@ -1,9 +1,8 @@
-POST http://localhost:80
+POST http://localhost:80/auth/register
 Content-Type: application/json
 
 {
-  "register": {
       "Username": "debug",
       "Password": "debug"
-  }
 }
+
