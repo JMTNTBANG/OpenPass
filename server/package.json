@@ -5,6 +5,7 @@
     "@types/sqlite3": "^3.1.11",
     "bcrypt": "^6.0.0",
     "express": "^5.1.0",
+    "jsx-runtime": "^1.2.0",
     "sqlite3": "^5.1.7",
     "ts-node": "^10.9.2",
     "tsx": "^4.20.4",
@@ -12,10 +13,10 @@
   },
   "name": "openpass",
   "version": "2025.8.13",
-  "main": "server/main.js",
+  "main": "main.ts",
   "type": "module",
   "scripts": {
-    "test": "node server/main.js"
+    "test": "npx tsc main.ts"
   },
   "repository": {
     "type": "git",

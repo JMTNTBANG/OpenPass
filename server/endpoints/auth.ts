@@ -18,7 +18,7 @@ router.post("/register", async (_req, _res) => {
         }
     } catch (error) {
         console.error(error)
-        _res.status(500).send("Internal Server Error")
+        _res.status(500).send({error: "Internal Server Error"})
     }
 })
 
@@ -39,7 +39,7 @@ router.post("/login", async (_req, _res) => {
         }
     } catch (error) {
         console.error(error)
-        _res.status(500).send("Internal Server Error")
+        _res.status(500).send({error: "Internal Server Error"})
     }
 })
 
